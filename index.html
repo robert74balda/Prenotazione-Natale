@@ -29,8 +29,10 @@
   textarea { min-height: 70px; resize: vertical; }
   .totale { display:flex; justify-content:space-between; font-size:1.1rem; font-weight:700; margin: 6px 0 0; padding-top: 12px; border-top: 2px solid var(--line); }
   button.send { width:100%; padding:14px; font-size:1.05rem; font-weight:700; color:#fff; background:var(--c); border:none; border-radius:10px; cursor:pointer; }
+  button.send:disabled { opacity:.6; cursor:default; }
   .err { color:#b00020; font-size:.95rem; margin-top:10px; display:none; }
   .note { font-size:.85rem; color:var(--mut); margin-top:10px; }
+  pre { white-space: pre-wrap; background:#faf7f2; padding:10px; border-radius:8px; }
 </style>
 </head>
 <body>
@@ -38,8 +40,7 @@
   <h1>Prenotazione Ornamenti Natalizi</h1>
   <p class="intro">Scegli gli ornamenti e le quantità desiderate, poi compila i tuoi dati e invia. Il titolare ti contatterà per confermare la prenotazione.</p>
 
-  <!-- Invio classico del form verso Formspree: funziona anche nel visualizzatore di WhatsApp -->
-  <form id="form" method="POST" action="https://formspree.io/f/xdegvkjw">
+  <form id="form" novalidate>
 
     <section>
       <h2>1. Scegli i prodotti</h2>
@@ -62,21 +63,20 @@
       <textarea id="note" name="note" placeholder="Es. richieste particolari..."></textarea>
     </section>
 
-    <!-- Campi compilati automaticamente prima dell'invio -->
-    <input type="hidden" name="_subject" id="f_subject">
-    <input type="hidden" name="_replyto" id="f_replyto">
-    <input type="hidden" name="ordine" id="f_ordine">
-    <input type="hidden" name="totale" id="f_totale">
-
-    <button type="submit" class="send">Invia prenotazione</button>
+    <button type="submit" class="send" id="invia">Invia prenotazione</button>
     <div class="err" id="err"></div>
-    <p class="note">Dopo l'invio vedrai la conferma di ricezione.</p>
   </form>
 </main>
 
 <script>
+  // ====== CONFIGURAZIONE ======
+  // Invio mail al titolare tramite Formspree
+  const FORMSPREE_ENDPOINT = "https://formspree.io/f/xdegvkjw";
+  // Scrittura nel Google Foglio (incolla qui l'URL dell'app script; lascia vuoto per disattivare)
+  const SHEET_URL = "INSERISCI_URL_APPS_SCRIPT";
+  // ============================
+
   const PRODOTTI = [
-    // Oggetti
     { id: "o01", cat: "Oggetti", nome: "Angolo Natalizio", prezzo: 1.00 },
     { id: "o02", cat: "Oggetti", nome: "Busto Maradona", prezzo: 8.00 },
     { id: "o03", cat: "Oggetti", nome: "Cappello Natale", prezzo: 9.00 },
@@ -89,16 +89,13 @@
     { id: "o10", cat: "Oggetti", nome: "Tealight Palla di Natale", prezzo: 3.00 },
     { id: "o11", cat: "Oggetti", nome: "Tealight piccolo", prezzo: 2.00 },
     { id: "o12", cat: "Oggetti", nome: "Vassoio con gnomo", prezzo: 6.00 },
-    // Presepi
     { id: "p01", cat: "Presepi", nome: "Natività Love Grande", prezzo: 4.50 },
     { id: "p02", cat: "Presepi", nome: "Natività Love piccolo", prezzo: 2.50 },
     { id: "p03", cat: "Presepi", nome: "Natività Stella grande", prezzo: 3.50 },
     { id: "p04", cat: "Presepi", nome: "Natività Stella piccola", prezzo: 1.50 },
-    // Addobbi albero 3*2
     { id: "a01", cat: "Addobbi albero 3*2", nome: "Decorazione con Nome", prezzo: 1.00 },
     { id: "a02", cat: "Addobbi albero 3*2", nome: "Decorazione Snoopy", prezzo: 1.00 },
     { id: "a03", cat: "Addobbi albero 3*2", nome: "Palla dorata", prezzo: 1.00 },
-    // Componi il tuo vassoio
     { id: "v01", cat: "Componi il tuo vassoio", nome: "Albero Lanterna", prezzo: 3.50 },
     { id: "v02", cat: "Componi il tuo vassoio", nome: "Albero Spirale", prezzo: 2.50 },
     { id: "v03", cat: "Componi il tuo vassoio", nome: "Babbo Natale", prezzo: 2.00 },
@@ -161,24 +158,78 @@
     e.textContent = msg; e.style.display = "block";
   }
 
-  // Controlla i dati e prepara i campi nascosti; se è tutto valido il form viene inviato
-  document.getElementById("form").addEventListener("submit", ev => {
+  document.getElementById("form").addEventListener("submit", async ev => {
+    ev.preventDefault();
     document.getElementById("err").style.display = "none";
 
     const ordine = quantita();
     const nome = document.getElementById("nome").value.trim();
     const email = document.getElementById("email").value.trim();
+    const telefono = document.getElementById("telefono").value.trim();
+    const note = document.getElementById("note").value.trim();
 
-    if (ordine.length === 0) { ev.preventDefault(); return mostraErrore("Seleziona almeno un prodotto con quantità maggiore di zero."); }
-    if (!nome) { ev.preventDefault(); return mostraErrore("Inserisci nome e cognome."); }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { ev.preventDefault(); return mostraErrore("Inserisci un indirizzo email valido."); }
+    if (ordine.length === 0) return mostraErrore("Seleziona almeno un prodotto con quantità maggiore di zero.");
+    if (!nome) return mostraErrore("Inserisci nome e cognome.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return mostraErrore("Inserisci un indirizzo email valido.");
 
     const totale = ordine.reduce((s, p) => s + p.qta * p.prezzo, 0);
-    document.getElementById("f_subject").value = "Prenotazione Ornamenti Natalizi - " + nome;
-    document.getElementById("f_replyto").value = email;
-    document.getElementById("f_ordine").value = ordine.map(p => `${p.qta} x ${p.nome} = ${euro(p.qta * p.prezzo)}`).join("\n");
-    document.getElementById("f_totale").value = euro(totale);
-    // nessun preventDefault: il browser invia il form a Formspree
+    const righe = ordine.map(p => `${p.qta} x ${p.nome} = ${euro(p.qta * p.prezzo)}`).join("\n");
+    const dati = {
+      _subject: "Prenotazione Ornamenti Natalizi - " + nome,
+      _replyto: email,
+      nome, email, telefono,
+      ordine: righe,
+      totale: euro(totale),
+      note
+    };
+
+    const btn = document.getElementById("invia");
+    btn.disabled = true;
+    btn.textContent = "Invio in corso...";
+
+    try {
+      // 1) Mail al titolare
+      const r = await fetch(FORMSPREE_ENDPOINT, {
+        method: "POST",
+        body: JSON.stringify(dati),
+        headers: { "Content-Type": "application/json", Accept: "application/json" }
+      });
+      if (!r.ok) {
+        let dettaglio = "";
+        try { const j = await r.json(); dettaglio = j.error || (j.errors || []).map(x => x.message).join(" "); } catch (_) {}
+        throw new Error("Formspree " + r.status + (dettaglio ? ": " + dettaglio : ""));
+      }
+
+      // 2) Riga nel Google Foglio (se configurato). Risposta non leggibile per via del CORS: non blocca l'invio.
+      if (SHEET_URL && !SHEET_URL.includes("INSERISCI")) {
+        fetch(SHEET_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({ ...dati, data: new Date().toISOString() })
+        }).catch(() => {});
+      }
+
+      // 3) Riepilogo a schermo per il cliente
+      const main = document.querySelector("main");
+      main.innerHTML = "";
+      const box = document.createElement("section");
+      const h = document.createElement("h2");
+      h.textContent = "Prenotazione inviata";
+      const testo = document.createElement("p");
+      testo.textContent = `Grazie ${nome}! Ecco il riepilogo del tuo ordine:`;
+      const pre = document.createElement("pre");
+      pre.textContent = righe + "\n\nTotale: " + euro(totale);
+      const fine = document.createElement("p");
+      fine.textContent = "Il titolare ti contatterà per confermare la prenotazione.";
+      box.append(h, testo, pre, fine);
+      main.appendChild(box);
+      window.scrollTo(0, 0);
+    } catch (e) {
+      btn.disabled = false;
+      btn.textContent = "Invia prenotazione";
+      mostraErrore("Invio non riuscito. " + (e && e.message ? e.message : "Riprova.") + ".");
+    }
   });
 </script>
 </body>
