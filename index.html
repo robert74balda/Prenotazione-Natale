@@ -15,13 +15,15 @@
   h2 { font-size: 1.1rem; margin: 0 0 12px; }
   h3.cat { font-size: .95rem; margin: 18px 0 4px; color: var(--c); text-transform: uppercase; letter-spacing: .04em; }
   h3.cat:first-child { margin-top: 0; }
-  .prod { display:flex; gap:12px; align-items:center; justify-content:space-between; padding: 10px 0; border-top: 1px solid var(--line); }
-  .prod.gruppo { display:block; }
-  .prod .info { flex: 1; min-width: 0; }
-  .prod .nome { font-weight: 600; }
-  .prod .prezzo { font-size: .9rem; color: var(--c); font-weight: 600; margin-top: 2px; }
-  .variante { display:flex; align-items:center; justify-content:space-between; gap:12px; padding: 6px 0 6px 16px; }
-  .variante .colore { font-size: .95rem; color: var(--txt); }
+  details.prod { border-top: 1px solid var(--line); padding: 10px 0; }
+  details.prod summary { cursor: pointer; list-style: none; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  details.prod summary::-webkit-details-marker { display:none; }
+  .nome { font-weight: 600; }
+  .prezzo { font-size: .9rem; color: var(--c); font-weight: 600; }
+  .freccia { color: var(--mut); font-size: .9rem; }
+  .foto { width:100%; border-radius:10px; margin: 10px 0; display:block; }
+  .variante { display:flex; align-items:center; justify-content:space-between; gap:12px; padding: 6px 0; }
+  .variante .colore { font-size: .95rem; }
   .qty { display:flex; align-items:center; gap:6px; }
   .qty button { width:36px; height:36px; border-radius:50%; border:1px solid var(--line); background:#fff; font-size:1.2rem; cursor:pointer; }
   .qty input { width:52px; height:36px; text-align:center; font-size:1rem; border:1px solid var(--line); border-radius:8px; }
@@ -34,14 +36,13 @@
   button.send { width:100%; padding:14px; font-size:1.05rem; font-weight:700; color:#fff; background:var(--c); border:none; border-radius:10px; cursor:pointer; }
   button.send:disabled { opacity:.6; cursor:default; }
   .err { color:#b00020; font-size:.95rem; margin-top:10px; display:none; }
-  .foto { width:100%; border-radius:10px; margin: 6px 0 10px; display:block; }
   pre { white-space: pre-wrap; background:#faf7f2; padding:10px; border-radius:8px; }
 </style>
 </head>
 <body>
 <main>
   <h1>Prenotazione Ornamenti Natalizi</h1>
-  <p class="intro">Scegli gli ornamenti, il colore e le quantità desiderate, poi compila i tuoi dati e invia. Il titolare ti contatterà per confermare la prenotazione.</p>
+  <p class="intro">Tocca un ornamento per aprirlo, scegli il colore e la quantità desiderata, poi compila i tuoi dati e invia. Il titolare ti contatterà per confermare la prenotazione.</p>
 
   <form id="form" novalidate>
     <section>
@@ -75,22 +76,23 @@
   const FORMSPREE_ENDPOINT = "https://formspree.io/f/xdegvkjw";
   // Google Foglio: incolla qui l'URL dell'app web (lascia così per disattivare)
   const SHEET_URL = "INSERISCI_URL_APPS_SCRIPT";
+  // Colori disponibili per ogni ornamento
+  const COLORI = ["Oro", "Rosso", "Bianco", "Crema", "Verde", "Marrone", "Legno"];
   // ============================
 
-  // Prodotti. Se ha "colori", la quantità si sceglie per ciascun colore.
   const PRODOTTI = [
     { cat: "Oggetti", nome: "Angolo Natalizio", prezzo: 1.00 },
     { cat: "Oggetti", nome: "Busto Maradona", prezzo: 8.00 },
     { cat: "Oggetti", nome: "Cappello Natale", prezzo: 9.00, foto: "img/cappello.jpg" },
     { cat: "Oggetti", nome: "Ciotola con paesaggio", prezzo: 5.00 },
-    { cat: "Oggetti", nome: "Saccheto piccolo", prezzo: 4.00, colori: ["Oro", "Rosso"], foto: "img/sacchetti.jpg" },
-    { cat: "Oggetti", nome: "Sacchetto grande", prezzo: 7.00, colori: ["Oro", "Rosso"] },
-    { cat: "Oggetti", nome: "Schiaccianoci Rigato", prezzo: 4.00, colori: ["Bianco", "Marrone"], foto: "img/schiaccianoci.jpg" },
-    { cat: "Oggetti", nome: "Sciannoci Liscio", prezzo: 3.00, colori: ["Oro", "Rosso"] },
-    { cat: "Oggetti", nome: "Tealight Grande", prezzo: 4.00, colori: ["Oro", "Rosso"] },
-    { cat: "Oggetti", nome: "Tealight Palla di Natale", prezzo: 3.00, colori: ["Rosso", "Bianco"] },
-    { cat: "Oggetti", nome: "Tealight piccolo", prezzo: 2.00, colori: ["Oro", "Rosso"] },
-    { cat: "Oggetti", nome: "Vassoio con gnomo", prezzo: 6.00, colori: ["Grigio", "Rosso"], foto: "img/vassoio-gnomo.jpg" },
+    { cat: "Oggetti", nome: "Saccheto piccolo", prezzo: 4.00, foto: "img/sacchetti.jpg" },
+    { cat: "Oggetti", nome: "Sacchetto grande", prezzo: 7.00 },
+    { cat: "Oggetti", nome: "Schiaccianoci Rigato", prezzo: 4.00, foto: "img/schiaccianoci.jpg" },
+    { cat: "Oggetti", nome: "Sciannoci Liscio", prezzo: 3.00 },
+    { cat: "Oggetti", nome: "Tealight Grande", prezzo: 4.00 },
+    { cat: "Oggetti", nome: "Tealight Palla di Natale", prezzo: 3.00 },
+    { cat: "Oggetti", nome: "Tealight piccolo", prezzo: 2.00 },
+    { cat: "Oggetti", nome: "Vassoio con gnomo", prezzo: 6.00, foto: "img/vassoio-gnomo.jpg" },
     { cat: "Presepi", nome: "Natività Love Grande", prezzo: 4.50, foto: "img/nativita-love.jpg" },
     { cat: "Presepi", nome: "Natività Love piccolo", prezzo: 2.50 },
     { cat: "Presepi", nome: "Natività Stella grande", prezzo: 3.50, foto: "img/nativita-stella.jpg" },
@@ -110,18 +112,12 @@
     { cat: "Componi il tuo vassoio", nome: "Vassoio rigato ovale", prezzo: 3.50 }
   ];
 
-  // Ogni riga cliccabile (prodotto semplice o singolo colore) con il proprio id
-  const VOCI = [];
-  PRODOTTI.forEach((p, i) => {
-    if (p.colori) {
-      p.colori.forEach((c, j) => VOCI.push({ id: `p${i}c${j}`, cat: p.cat, nome: p.nome, colore: c, prezzo: p.prezzo, gruppo: p }));
-    } else {
-      VOCI.push({ id: `p${i}`, cat: p.cat, nome: p.nome, colore: "", prezzo: p.prezzo, gruppo: null });
-    }
-  });
-
   const euro = n => "€ " + n.toFixed(2).replace(".", ",");
   const contenitore = document.getElementById("prodotti");
+
+  // Ogni riga (prodotto + colore) ha un id e un prezzo
+  const VOCI = [];
+  PRODOTTI.forEach((p, i) => COLORI.forEach((c, j) => VOCI.push({ id: `p${i}c${j}`, nome: p.nome, colore: c, prezzo: p.prezzo })));
 
   function creaControlli(riga, id, etichetta) {
     riga.querySelector(".qty").innerHTML = `
@@ -144,56 +140,37 @@
       contenitore.appendChild(h);
       ultimaCat = p.cat;
     }
-    if (p.colori) {
-      const gruppo = document.createElement("div");
-      gruppo.className = "prod gruppo";
-      gruppo.innerHTML = `<div class="nome"></div><div class="prezzo">${euro(p.prezzo)}</div>`;
-      gruppo.querySelector(".nome").textContent = p.nome;
-      if (p.foto) {
-        const img = document.createElement("img");
-        img.src = p.foto;
-        img.alt = p.nome;
-        img.className = "foto";
-        img.loading = "lazy";
-        gruppo.insertBefore(img, gruppo.firstChild);
-      }
-      contenitore.appendChild(gruppo);
-      p.colori.forEach((c, j) => {
-        const v = document.createElement("div");
-        v.className = "variante";
-        v.innerHTML = `<span class="colore"></span><div class="qty"></div>`;
-        v.querySelector(".colore").textContent = "Colore " + c;
-        contenitore.appendChild(v);
-        creaControlli(v, `p${i}c${j}`, p.nome + " " + c);
-      });
-    } else {
-      const riga = document.createElement("div");
-      riga.className = "prod";
-      riga.innerHTML = `<div class="info"><div class="nome"></div><div class="prezzo">${euro(p.prezzo)}</div></div><div class="qty"></div>`;
-      riga.querySelector(".nome").textContent = p.nome;
-      creaControlli(riga, `p${i}`, p.nome);
-      if (p.foto) {
-        const box = document.createElement("div");
-        const img = document.createElement("img");
-        img.src = p.foto;
-        img.alt = p.nome;
-        img.className = "foto";
-        img.loading = "lazy";
-        box.append(img, riga);
-        contenitore.appendChild(box);
-      } else {
-        contenitore.appendChild(riga);
-      }
+    const det = document.createElement("details");
+    det.className = "prod";
+    const sum = document.createElement("summary");
+    sum.innerHTML = `<span class="nome"></span><span class="prezzo">${euro(p.prezzo)} <span class="freccia">▾</span></span>`;
+    sum.querySelector(".nome").textContent = p.nome;
+    det.appendChild(sum);
+
+    // Foto sotto il nome e il prezzo
+    if (p.foto) {
+      const img = document.createElement("img");
+      img.src = p.foto;
+      img.alt = p.nome;
+      img.className = "foto";
+      img.loading = "lazy";
+      det.appendChild(img);
     }
+
+    COLORI.forEach((c, j) => {
+      const v = document.createElement("div");
+      v.className = "variante";
+      v.innerHTML = `<span class="colore"></span><div class="qty"></div>`;
+      v.querySelector(".colore").textContent = c;
+      det.appendChild(v);
+      creaControlli(v, `p${i}c${j}`, p.nome + " " + c);
+    });
+    contenitore.appendChild(det);
   });
 
   function quantita() {
     return VOCI.map(v => ({ ...v, qta: Math.max(0, parseInt(document.getElementById(v.id).value) || 0) }))
                .filter(v => v.qta > 0);
-  }
-
-  function etichetta(v) {
-    return v.colore ? `${v.nome} (${v.colore})` : v.nome;
   }
 
   function aggiornaTotale() {
@@ -221,7 +198,7 @@
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return mostraErrore("Inserisci un indirizzo email valido.");
 
     const totale = ordine.reduce((s, v) => s + v.qta * v.prezzo, 0);
-    const righe = ordine.map(v => `${v.qta} x ${etichetta(v)} = ${euro(v.qta * v.prezzo)}`).join("\n");
+    const righe = ordine.map(v => `${v.qta} x ${v.nome} (${v.colore}) = ${euro(v.qta * v.prezzo)}`).join("\n");
     const dati = {
       _subject: "Prenotazione Ornamenti Natalizi - " + nome,
       _replyto: email,
