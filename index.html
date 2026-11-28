@@ -16,9 +16,12 @@
   h3.cat { font-size: .95rem; margin: 18px 0 4px; color: var(--c); text-transform: uppercase; letter-spacing: .04em; }
   h3.cat:first-child { margin-top: 0; }
   .prod { display:flex; gap:12px; align-items:center; justify-content:space-between; padding: 10px 0; border-top: 1px solid var(--line); }
+  .prod.gruppo { display:block; }
   .prod .info { flex: 1; min-width: 0; }
   .prod .nome { font-weight: 600; }
   .prod .prezzo { font-size: .9rem; color: var(--c); font-weight: 600; margin-top: 2px; }
+  .variante { display:flex; align-items:center; justify-content:space-between; gap:12px; padding: 6px 0 6px 16px; }
+  .variante .colore { font-size: .95rem; color: var(--txt); }
   .qty { display:flex; align-items:center; gap:6px; }
   .qty button { width:36px; height:36px; border-radius:50%; border:1px solid var(--line); background:#fff; font-size:1.2rem; cursor:pointer; }
   .qty input { width:52px; height:36px; text-align:center; font-size:1rem; border:1px solid var(--line); border-radius:8px; }
@@ -31,17 +34,15 @@
   button.send { width:100%; padding:14px; font-size:1.05rem; font-weight:700; color:#fff; background:var(--c); border:none; border-radius:10px; cursor:pointer; }
   button.send:disabled { opacity:.6; cursor:default; }
   .err { color:#b00020; font-size:.95rem; margin-top:10px; display:none; }
-  .note { font-size:.85rem; color:var(--mut); margin-top:10px; }
   pre { white-space: pre-wrap; background:#faf7f2; padding:10px; border-radius:8px; }
 </style>
 </head>
 <body>
 <main>
   <h1>Prenotazione Ornamenti Natalizi</h1>
-  <p class="intro">Scegli gli ornamenti e le quantità desiderate, poi compila i tuoi dati e invia. Il titolare ti contatterà per confermare la prenotazione.</p>
+  <p class="intro">Scegli gli ornamenti, il colore e le quantità desiderate, poi compila i tuoi dati e invia. Il titolare ti contatterà per confermare la prenotazione.</p>
 
   <form id="form" novalidate>
-
     <section>
       <h2>1. Scegli i prodotti</h2>
       <div id="prodotti"></div>
@@ -70,49 +71,71 @@
 
 <script>
   // ====== CONFIGURAZIONE ======
-  // Invio mail al titolare tramite Formspree
   const FORMSPREE_ENDPOINT = "https://formspree.io/f/xdegvkjw";
-  // Scrittura nel Google Foglio (incolla qui l'URL dell'app script; lascia vuoto per disattivare)
+  // Google Foglio: incolla qui l'URL dell'app web (lascia così per disattivare)
   const SHEET_URL = "INSERISCI_URL_APPS_SCRIPT";
   // ============================
 
+  // Prodotti. Se ha "colori", la quantità si sceglie per ciascun colore.
   const PRODOTTI = [
-    { id: "o01", cat: "Oggetti", nome: "Angolo Natalizio", prezzo: 1.00 },
-    { id: "o02", cat: "Oggetti", nome: "Busto Maradona", prezzo: 8.00 },
-    { id: "o03", cat: "Oggetti", nome: "Cappello Natale", prezzo: 9.00 },
-    { id: "o04", cat: "Oggetti", nome: "Ciotola con paesaggio", prezzo: 5.00 },
-    { id: "o05", cat: "Oggetti", nome: "Saccheto piccolo", prezzo: 4.00 },
-    { id: "o06", cat: "Oggetti", nome: "Sacchetto grande", prezzo: 7.00 },
-    { id: "o07", cat: "Oggetti", nome: "Schiaccianoci Rigato", prezzo: 4.00 },
-    { id: "o08", cat: "Oggetti", nome: "Sciannoci Liscio", prezzo: 3.00 },
-    { id: "o09", cat: "Oggetti", nome: "Tealight Grande", prezzo: 4.00 },
-    { id: "o10", cat: "Oggetti", nome: "Tealight Palla di Natale", prezzo: 3.00 },
-    { id: "o11", cat: "Oggetti", nome: "Tealight piccolo", prezzo: 2.00 },
-    { id: "o12", cat: "Oggetti", nome: "Vassoio con gnomo", prezzo: 6.00 },
-    { id: "p01", cat: "Presepi", nome: "Natività Love Grande", prezzo: 4.50 },
-    { id: "p02", cat: "Presepi", nome: "Natività Love piccolo", prezzo: 2.50 },
-    { id: "p03", cat: "Presepi", nome: "Natività Stella grande", prezzo: 3.50 },
-    { id: "p04", cat: "Presepi", nome: "Natività Stella piccola", prezzo: 1.50 },
-    { id: "a01", cat: "Addobbi albero 3*2", nome: "Decorazione con Nome", prezzo: 1.00 },
-    { id: "a02", cat: "Addobbi albero 3*2", nome: "Decorazione Snoopy", prezzo: 1.00 },
-    { id: "a03", cat: "Addobbi albero 3*2", nome: "Palla dorata", prezzo: 1.00 },
-    { id: "v01", cat: "Componi il tuo vassoio", nome: "Albero Lanterna", prezzo: 3.50 },
-    { id: "v02", cat: "Componi il tuo vassoio", nome: "Albero Spirale", prezzo: 2.50 },
-    { id: "v03", cat: "Componi il tuo vassoio", nome: "Babbo Natale", prezzo: 2.00 },
-    { id: "v04", cat: "Componi il tuo vassoio", nome: "Gnomo", prezzo: 1.00 },
-    { id: "v05", cat: "Componi il tuo vassoio", nome: "Natività Grande", prezzo: 2.50 },
-    { id: "v06", cat: "Componi il tuo vassoio", nome: "Natività piccola", prezzo: 1.50 },
-    { id: "v07", cat: "Componi il tuo vassoio", nome: "Renna", prezzo: 1.00 },
-    { id: "v08", cat: "Componi il tuo vassoio", nome: "Schiaccianoci", prezzo: 1.00 },
-    { id: "v09", cat: "Componi il tuo vassoio", nome: "Vassoio palline ovale", prezzo: 5.00 },
-    { id: "v10", cat: "Componi il tuo vassoio", nome: "Vassoio rigato ovale", prezzo: 3.50 }
+    { cat: "Oggetti", nome: "Angolo Natalizio", prezzo: 1.00 },
+    { cat: "Oggetti", nome: "Busto Maradona", prezzo: 8.00 },
+    { cat: "Oggetti", nome: "Cappello Natale", prezzo: 9.00 },
+    { cat: "Oggetti", nome: "Ciotola con paesaggio", prezzo: 5.00 },
+    { cat: "Oggetti", nome: "Saccheto piccolo", prezzo: 4.00, colori: ["Oro", "Rosso"] },
+    { cat: "Oggetti", nome: "Sacchetto grande", prezzo: 7.00, colori: ["Oro", "Rosso"] },
+    { cat: "Oggetti", nome: "Schiaccianoci Rigato", prezzo: 4.00, colori: ["Bianco", "Marrone"] },
+    { cat: "Oggetti", nome: "Sciannoci Liscio", prezzo: 3.00, colori: ["Oro", "Rosso"] },
+    { cat: "Oggetti", nome: "Tealight Grande", prezzo: 4.00, colori: ["Oro", "Rosso"] },
+    { cat: "Oggetti", nome: "Tealight Palla di Natale", prezzo: 3.00, colori: ["Rosso", "Bianco"] },
+    { cat: "Oggetti", nome: "Tealight piccolo", prezzo: 2.00, colori: ["Oro", "Rosso"] },
+    { cat: "Oggetti", nome: "Vassoio con gnomo", prezzo: 6.00, colori: ["Grigio", "Rosso"] },
+    { cat: "Presepi", nome: "Natività Love Grande", prezzo: 4.50 },
+    { cat: "Presepi", nome: "Natività Love piccolo", prezzo: 2.50 },
+    { cat: "Presepi", nome: "Natività Stella grande", prezzo: 3.50 },
+    { cat: "Presepi", nome: "Natività Stella piccola", prezzo: 1.50 },
+    { cat: "Addobbi albero 3*2", nome: "Decorazione con Nome", prezzo: 1.00 },
+    { cat: "Addobbi albero 3*2", nome: "Decorazione Snoopy", prezzo: 1.00 },
+    { cat: "Addobbi albero 3*2", nome: "Palla dorata", prezzo: 1.00 },
+    { cat: "Componi il tuo vassoio", nome: "Albero Lanterna", prezzo: 3.50 },
+    { cat: "Componi il tuo vassoio", nome: "Albero Spirale", prezzo: 2.50 },
+    { cat: "Componi il tuo vassoio", nome: "Babbo Natale", prezzo: 2.00 },
+    { cat: "Componi il tuo vassoio", nome: "Gnomo", prezzo: 1.00 },
+    { cat: "Componi il tuo vassoio", nome: "Natività Grande", prezzo: 2.50 },
+    { cat: "Componi il tuo vassoio", nome: "Natività piccola", prezzo: 1.50 },
+    { cat: "Componi il tuo vassoio", nome: "Renna", prezzo: 1.00 },
+    { cat: "Componi il tuo vassoio", nome: "Schiaccianoci", prezzo: 1.00 },
+    { cat: "Componi il tuo vassoio", nome: "Vassoio palline ovale", prezzo: 5.00 },
+    { cat: "Componi il tuo vassoio", nome: "Vassoio rigato ovale", prezzo: 3.50 }
   ];
+
+  // Ogni riga cliccabile (prodotto semplice o singolo colore) con il proprio id
+  const VOCI = [];
+  PRODOTTI.forEach((p, i) => {
+    if (p.colori) {
+      p.colori.forEach((c, j) => VOCI.push({ id: `p${i}c${j}`, cat: p.cat, nome: p.nome, colore: c, prezzo: p.prezzo, gruppo: p }));
+    } else {
+      VOCI.push({ id: `p${i}`, cat: p.cat, nome: p.nome, colore: "", prezzo: p.prezzo, gruppo: null });
+    }
+  });
 
   const euro = n => "€ " + n.toFixed(2).replace(".", ",");
   const contenitore = document.getElementById("prodotti");
 
+  function creaControlli(riga, id, etichetta) {
+    riga.querySelector(".qty").innerHTML = `
+      <button type="button" aria-label="Diminuisci">−</button>
+      <input type="number" min="0" value="0" inputmode="numeric" id="${id}" aria-label="Quantità ${etichetta}">
+      <button type="button" aria-label="Aumenta">+</button>`;
+    const input = riga.querySelector("input");
+    const [meno, piu] = riga.querySelectorAll(".qty button");
+    meno.onclick = () => { input.value = Math.max(0, (parseInt(input.value) || 0) - 1); aggiornaTotale(); };
+    piu.onclick  = () => { input.value = (parseInt(input.value) || 0) + 1; aggiornaTotale(); };
+    input.oninput = aggiornaTotale;
+  }
+
   let ultimaCat = null;
-  PRODOTTI.forEach(p => {
+  PRODOTTI.forEach((p, i) => {
     if (p.cat !== ultimaCat) {
       const h = document.createElement("h3");
       h.className = "cat";
@@ -120,36 +143,41 @@
       contenitore.appendChild(h);
       ultimaCat = p.cat;
     }
-    const riga = document.createElement("div");
-    riga.className = "prod";
-    riga.innerHTML = `
-      <div class="info">
-        <div class="nome"></div>
-        <div class="prezzo">${euro(p.prezzo)}</div>
-      </div>
-      <div class="qty">
-        <button type="button" aria-label="Diminuisci">−</button>
-        <input type="number" min="0" value="0" inputmode="numeric" id="${p.id}">
-        <button type="button" aria-label="Aumenta">+</button>
-      </div>`;
-    riga.querySelector(".nome").textContent = p.nome;
-    riga.querySelector("input").setAttribute("aria-label", "Quantità " + p.nome);
-    contenitore.appendChild(riga);
-    const meno = riga.querySelector("button:first-of-type");
-    const piu = riga.querySelector("button:last-of-type");
-    const input = riga.querySelector("input");
-    meno.onclick = () => { input.value = Math.max(0, (parseInt(input.value) || 0) - 1); aggiornaTotale(); };
-    piu.onclick  = () => { input.value = (parseInt(input.value) || 0) + 1; aggiornaTotale(); };
-    input.oninput = aggiornaTotale;
+    if (p.colori) {
+      const gruppo = document.createElement("div");
+      gruppo.className = "prod gruppo";
+      gruppo.innerHTML = `<div class="nome"></div><div class="prezzo">${euro(p.prezzo)}</div>`;
+      gruppo.querySelector(".nome").textContent = p.nome;
+      contenitore.appendChild(gruppo);
+      p.colori.forEach((c, j) => {
+        const v = document.createElement("div");
+        v.className = "variante";
+        v.innerHTML = `<span class="colore"></span><div class="qty"></div>`;
+        v.querySelector(".colore").textContent = "Colore " + c;
+        contenitore.appendChild(v);
+        creaControlli(v, `p${i}c${j}`, p.nome + " " + c);
+      });
+    } else {
+      const riga = document.createElement("div");
+      riga.className = "prod";
+      riga.innerHTML = `<div class="info"><div class="nome"></div><div class="prezzo">${euro(p.prezzo)}</div></div><div class="qty"></div>`;
+      riga.querySelector(".nome").textContent = p.nome;
+      contenitore.appendChild(riga);
+      creaControlli(riga, `p${i}`, p.nome);
+    }
   });
 
   function quantita() {
-    return PRODOTTI.map(p => ({ ...p, qta: Math.max(0, parseInt(document.getElementById(p.id).value) || 0) }))
-                   .filter(p => p.qta > 0);
+    return VOCI.map(v => ({ ...v, qta: Math.max(0, parseInt(document.getElementById(v.id).value) || 0) }))
+               .filter(v => v.qta > 0);
+  }
+
+  function etichetta(v) {
+    return v.colore ? `${v.nome} (${v.colore})` : v.nome;
   }
 
   function aggiornaTotale() {
-    const tot = quantita().reduce((s, p) => s + p.qta * p.prezzo, 0);
+    const tot = quantita().reduce((s, v) => s + v.qta * v.prezzo, 0);
     document.getElementById("totale").textContent = euro(tot);
   }
 
@@ -172,8 +200,8 @@
     if (!nome) return mostraErrore("Inserisci nome e cognome.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return mostraErrore("Inserisci un indirizzo email valido.");
 
-    const totale = ordine.reduce((s, p) => s + p.qta * p.prezzo, 0);
-    const righe = ordine.map(p => `${p.qta} x ${p.nome} = ${euro(p.qta * p.prezzo)}`).join("\n");
+    const totale = ordine.reduce((s, v) => s + v.qta * v.prezzo, 0);
+    const righe = ordine.map(v => `${v.qta} x ${etichetta(v)} = ${euro(v.qta * v.prezzo)}`).join("\n");
     const dati = {
       _subject: "Prenotazione Ornamenti Natalizi - " + nome,
       _replyto: email,
@@ -188,7 +216,6 @@
     btn.textContent = "Invio in corso...";
 
     try {
-      // 1) Mail al titolare
       const r = await fetch(FORMSPREE_ENDPOINT, {
         method: "POST",
         body: JSON.stringify(dati),
@@ -200,7 +227,6 @@
         throw new Error("Formspree " + r.status + (dettaglio ? ": " + dettaglio : ""));
       }
 
-      // 2) Riga nel Google Foglio (se configurato). Risposta non leggibile per via del CORS: non blocca l'invio.
       if (SHEET_URL && !SHEET_URL.includes("INSERISCI")) {
         fetch(SHEET_URL, {
           method: "POST",
@@ -210,7 +236,6 @@
         }).catch(() => {});
       }
 
-      // 3) Riepilogo a schermo per il cliente
       const main = document.querySelector("main");
       main.innerHTML = "";
       const box = document.createElement("section");
