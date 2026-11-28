@@ -140,23 +140,30 @@
       contenitore.appendChild(h);
       ultimaCat = p.cat;
     }
-    const det = document.createElement("details");
-    det.className = "prod";
-    const sum = document.createElement("summary");
-    sum.innerHTML = `<span class="nome"></span><span class="prezzo">${euro(p.prezzo)} <span class="freccia">▾</span></span>`;
-    sum.querySelector(".nome").textContent = p.nome;
-    det.appendChild(sum);
+    const wrap = document.createElement("div");
+    wrap.className = "prod-wrap";
 
-    // Foto sotto il nome e il prezzo
+    // Nome e prezzo sempre visibili
+    const head = document.createElement("div");
+    head.className = "intestazione";
+    head.innerHTML = `<span class="nome"></span><span class="prezzo">${euro(p.prezzo)}</span>`;
+    head.querySelector(".nome").textContent = p.nome;
+    wrap.appendChild(head);
+
+    // Foto sempre visibile sotto nome e prezzo
     if (p.foto) {
       const img = document.createElement("img");
       img.src = p.foto;
       img.alt = p.nome;
       img.className = "foto";
       img.loading = "lazy";
-      det.appendChild(img);
+      wrap.appendChild(img);
     }
 
+    // Solo i colori si aprono e chiudono
+    const det = document.createElement("details");
+    det.className = "prod";
+    det.innerHTML = `<summary>Scegli colore e quantità ▾</summary>`;
     COLORI.forEach((c, j) => {
       const v = document.createElement("div");
       v.className = "variante";
@@ -165,7 +172,8 @@
       det.appendChild(v);
       creaControlli(v, `p${i}c${j}`, p.nome + " " + c);
     });
-    contenitore.appendChild(det);
+    wrap.appendChild(det);
+    contenitore.appendChild(wrap);
   });
 
   function quantita() {
