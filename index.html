@@ -81,32 +81,32 @@
   const PRODOTTI = [
     { cat: "Oggetti", nome: "Angolo Natalizio", prezzo: 1.00 },
     { cat: "Oggetti", nome: "Busto Maradona", prezzo: 8.00 },
-    { cat: "Oggetti", nome: "Cappello Natale", prezzo: 9.00 },
+    { cat: "Oggetti", nome: "Cappello Natale", prezzo: 9.00, foto: "img/cappello.jpg" },
     { cat: "Oggetti", nome: "Ciotola con paesaggio", prezzo: 5.00 },
     { cat: "Oggetti", nome: "Saccheto piccolo", prezzo: 4.00, colori: ["Oro", "Rosso"], foto: "img/sacchetti.jpg" },
     { cat: "Oggetti", nome: "Sacchetto grande", prezzo: 7.00, colori: ["Oro", "Rosso"] },
     { cat: "Oggetti", nome: "Schiaccianoci Rigato", prezzo: 4.00, colori: ["Bianco", "Marrone"], foto: "img/schiaccianoci.jpg" },
     { cat: "Oggetti", nome: "Sciannoci Liscio", prezzo: 3.00, colori: ["Oro", "Rosso"] },
-    { cat: "Oggetti", nome: "Tealight Grande", prezzo: 4.00, colori: ["Oro", "Rosso"], foto: "img/tealight.jpg" },
+    { cat: "Oggetti", nome: "Tealight Grande", prezzo: 4.00, colori: ["Oro", "Rosso"] },
     { cat: "Oggetti", nome: "Tealight Palla di Natale", prezzo: 3.00, colori: ["Rosso", "Bianco"] },
     { cat: "Oggetti", nome: "Tealight piccolo", prezzo: 2.00, colori: ["Oro", "Rosso"] },
-    { cat: "Oggetti", nome: "Vassoio con gnomo", prezzo: 6.00, colori: ["Grigio", "Rosso"], foto: "img/vassoi-gnomo.jpg" },
-    { cat: "Presepi", nome: "Natività Love Grande", prezzo: 4.50 },
+    { cat: "Oggetti", nome: "Vassoio con gnomo", prezzo: 6.00, colori: ["Grigio", "Rosso"], foto: "img/vassoio-gnomo.jpg" },
+    { cat: "Presepi", nome: "Natività Love Grande", prezzo: 4.50, foto: "img/nativita-love.jpg" },
     { cat: "Presepi", nome: "Natività Love piccolo", prezzo: 2.50 },
-    { cat: "Presepi", nome: "Natività Stella grande", prezzo: 3.50 },
+    { cat: "Presepi", nome: "Natività Stella grande", prezzo: 3.50, foto: "img/nativita-stella.jpg" },
     { cat: "Presepi", nome: "Natività Stella piccola", prezzo: 1.50 },
     { cat: "Addobbi albero 3*2", nome: "Decorazione con Nome", prezzo: 1.00 },
     { cat: "Addobbi albero 3*2", nome: "Decorazione Snoopy", prezzo: 1.00 },
     { cat: "Addobbi albero 3*2", nome: "Palla dorata", prezzo: 1.00 },
-    { cat: "Componi il tuo vassoio", nome: "Albero Lanterna", prezzo: 3.50 },
+    { cat: "Componi il tuo vassoio", nome: "Albero Lanterna", prezzo: 3.50, foto: "img/albero-lanterna.jpg" },
     { cat: "Componi il tuo vassoio", nome: "Albero Spirale", prezzo: 2.50 },
     { cat: "Componi il tuo vassoio", nome: "Babbo Natale", prezzo: 2.00 },
-    { cat: "Componi il tuo vassoio", nome: "Gnomo", prezzo: 1.00 },
-    { cat: "Componi il tuo vassoio", nome: "Natività Grande", prezzo: 2.50 },
+    { cat: "Componi il tuo vassoio", nome: "Gnomo", prezzo: 1.00, foto: "img/gnomo.jpg" },
+    { cat: "Componi il tuo vassoio", nome: "Natività Grande", prezzo: 2.50, foto: "img/nativita-grande.jpg" },
     { cat: "Componi il tuo vassoio", nome: "Natività piccola", prezzo: 1.50 },
     { cat: "Componi il tuo vassoio", nome: "Renna", prezzo: 1.00 },
     { cat: "Componi il tuo vassoio", nome: "Schiaccianoci", prezzo: 1.00 },
-    { cat: "Componi il tuo vassoio", nome: "Vassoio palline ovale", prezzo: 5.00 },
+    { cat: "Componi il tuo vassoio", nome: "Vassoio palline ovale", prezzo: 5.00, foto: "img/vassoio-palline.jpg" },
     { cat: "Componi il tuo vassoio", nome: "Vassoio rigato ovale", prezzo: 3.50 }
   ];
 
@@ -171,8 +171,19 @@
       riga.className = "prod";
       riga.innerHTML = `<div class="info"><div class="nome"></div><div class="prezzo">${euro(p.prezzo)}</div></div><div class="qty"></div>`;
       riga.querySelector(".nome").textContent = p.nome;
-      contenitore.appendChild(riga);
       creaControlli(riga, `p${i}`, p.nome);
+      if (p.foto) {
+        const box = document.createElement("div");
+        const img = document.createElement("img");
+        img.src = p.foto;
+        img.alt = p.nome;
+        img.className = "foto";
+        img.loading = "lazy";
+        box.append(img, riga);
+        contenitore.appendChild(box);
+      } else {
+        contenitore.appendChild(riga);
+      }
     }
   });
 
