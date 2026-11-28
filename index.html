@@ -34,6 +34,7 @@
   button.send { width:100%; padding:14px; font-size:1.05rem; font-weight:700; color:#fff; background:var(--c); border:none; border-radius:10px; cursor:pointer; }
   button.send:disabled { opacity:.6; cursor:default; }
   .err { color:#b00020; font-size:.95rem; margin-top:10px; display:none; }
+  .foto { width:100%; border-radius:10px; margin: 6px 0 10px; display:block; }
   pre { white-space: pre-wrap; background:#faf7f2; padding:10px; border-radius:8px; }
 </style>
 </head>
@@ -82,14 +83,14 @@
     { cat: "Oggetti", nome: "Busto Maradona", prezzo: 8.00 },
     { cat: "Oggetti", nome: "Cappello Natale", prezzo: 9.00 },
     { cat: "Oggetti", nome: "Ciotola con paesaggio", prezzo: 5.00 },
-    { cat: "Oggetti", nome: "Saccheto piccolo", prezzo: 4.00, colori: ["Oro", "Rosso"] },
+    { cat: "Oggetti", nome: "Saccheto piccolo", prezzo: 4.00, colori: ["Oro", "Rosso"], foto: "img/sacchetti.jpg" },
     { cat: "Oggetti", nome: "Sacchetto grande", prezzo: 7.00, colori: ["Oro", "Rosso"] },
-    { cat: "Oggetti", nome: "Schiaccianoci Rigato", prezzo: 4.00, colori: ["Bianco", "Marrone"] },
+    { cat: "Oggetti", nome: "Schiaccianoci Rigato", prezzo: 4.00, colori: ["Bianco", "Marrone"], foto: "img/schiaccianoci.jpg" },
     { cat: "Oggetti", nome: "Sciannoci Liscio", prezzo: 3.00, colori: ["Oro", "Rosso"] },
-    { cat: "Oggetti", nome: "Tealight Grande", prezzo: 4.00, colori: ["Oro", "Rosso"] },
+    { cat: "Oggetti", nome: "Tealight Grande", prezzo: 4.00, colori: ["Oro", "Rosso"], foto: "img/tealight.jpg" },
     { cat: "Oggetti", nome: "Tealight Palla di Natale", prezzo: 3.00, colori: ["Rosso", "Bianco"] },
     { cat: "Oggetti", nome: "Tealight piccolo", prezzo: 2.00, colori: ["Oro", "Rosso"] },
-    { cat: "Oggetti", nome: "Vassoio con gnomo", prezzo: 6.00, colori: ["Grigio", "Rosso"] },
+    { cat: "Oggetti", nome: "Vassoio con gnomo", prezzo: 6.00, colori: ["Grigio", "Rosso"], foto: "img/vassoi-gnomo.jpg" },
     { cat: "Presepi", nome: "Natività Love Grande", prezzo: 4.50 },
     { cat: "Presepi", nome: "Natività Love piccolo", prezzo: 2.50 },
     { cat: "Presepi", nome: "Natività Stella grande", prezzo: 3.50 },
@@ -148,6 +149,14 @@
       gruppo.className = "prod gruppo";
       gruppo.innerHTML = `<div class="nome"></div><div class="prezzo">${euro(p.prezzo)}</div>`;
       gruppo.querySelector(".nome").textContent = p.nome;
+      if (p.foto) {
+        const img = document.createElement("img");
+        img.src = p.foto;
+        img.alt = p.nome;
+        img.className = "foto";
+        img.loading = "lazy";
+        gruppo.insertBefore(img, gruppo.firstChild);
+      }
       contenitore.appendChild(gruppo);
       p.colori.forEach((c, j) => {
         const v = document.createElement("div");
